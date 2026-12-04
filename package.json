@@ -1,0 +1,28 @@
+{
+  "name": "orders",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "kronik": {
+    "entry": "src/actor.ts"
+  },
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "build": "kronik build",
+    "test": "node --test test/actor.test.ts",
+    "traffic": "node scripts/traffic.mjs"
+  },
+  "dependencies": {
+    "@kronik/sdk": "file:vendor/kronik-sdk"
+  },
+  "devDependencies": {
+    "@bytecodealliance/componentize-js": "0.23.0",
+    "@bytecodealliance/jco": "1.39.0",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "minimatch": "11.0.8"
+  }
+}

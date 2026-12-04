@@ -1,0 +1,80 @@
+# Proposes every pull request, and main, to your Kronik server. Kronik replays
+# the traffic it recorded through the new code, and the pull request gets a
+# comment and a check with what would change. You approve and promote the
+# change in Kronik Cloud.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+# - KRONIK_URL: your server's API, such as https://kronik.example.com:7443
+# - KRONIK_TOKEN: a token that may read and propose, nothing more:
+#     sudo kronik token create --name github --scopes read,propose --reason "GitHub proposes changes"
+name: Kronik
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ready:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.secrets.outputs.ready }}
+    steps:
+      - id: secrets
+        env:
+          KRONIK_URL: ${{ secrets.KRONIK_URL }}
+          KRONIK_TOKEN: ${{ secrets.KRONIK_TOKEN }}
+        run: |
+          if [ -n "$KRONIK_URL" ] && [ -n "$KRONIK_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Add the repository secrets KRONIK_URL and KRONIK_TOKEN, then run this workflow again: Actions → Kronik → Run workflow."
+          fi
+
+  propose:
+    needs: ready
+    # Not for pull requests from forks: their code would run with your token.
+    if: >-
+      needs.ready.outputs.ready == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # A new push cancels the run for the older one.
+    concurrency:
+      group: kronik-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install kronik
+        uses: G-man3207/Kronik/action@be52b753bd0513382caf82957401db5a2795eb6c # v0.6.5
+        with:
+          command: install
+          base-url: https://github.com/G-man3207/Kronik/releases/download/v0.6.5
+          version: 0.6.5
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Propose
+        uses: G-man3207/Kronik/action@be52b753bd0513382caf82957401db5a2795eb6c # v0.6.5
+        env:
+          KRONIK_URL: ${{ secrets.KRONIK_URL }}
+          KRONIK_TOKEN: ${{ secrets.KRONIK_TOKEN }}
+        with:
+          command: propose
+          components: dist
