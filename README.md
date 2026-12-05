@@ -15,8 +15,10 @@ request shows what it would have done to real traffic before it ships.
 From an empty Linux server to an approved change takes about an hour. Every
 step is on **[kronik.se/start](https://kronik.se/start)**. In short:
 
-1. Run Kronik on a Linux server that GitHub can reach, and connect it to
-   [Kronik Cloud](https://cloud.kronik.se).
+1. Run Kronik on a Linux server that GitHub can reach, connect it to
+   [Kronik Cloud](https://cloud.kronik.se), and run the command under
+   **Policies** there: with the workspace's rules, a change that would answer
+   a real request differently waits for a person.
 2. Make a repository from this template (**Use this template**), and give it
    two secrets: `KRONIK_URL`, your server's API, such as
    `https://kronik.example.com:7443`, and `KRONIK_TOKEN`, a token that may
@@ -48,9 +50,11 @@ Let orders ship for free from 40.00, in `src/pricing.ts`:
 ```
 
 Kronik replays the orders it recorded through the new code. The pull request
-gets a check and a comment: a few percent of the answers change, nothing
-fails, and the policy allows it. After the merge, the change waits in Kronik
-Cloud, where you see which answers would change before you promote it.
+gets a comment and a check: a few percent of the answers change and nothing
+fails, so the workspace's policy asks for a person. The check says
+`APPROVAL REQUIRED` without blocking the merge. After the merge, the change
+waits in Kronik Cloud with the answers that would change: approve it there,
+then promote it.
 
 ## Break it on purpose
 
