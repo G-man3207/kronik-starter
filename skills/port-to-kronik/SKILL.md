@@ -44,12 +44,13 @@ Find, with the file and line for each:
 | Language | TypeScript or JavaScript, Rust, Python, Go | any other |
 | Where Kronik runs | a Linux server, x86_64 or aarch64, that the team runs | only Windows, macOS, a serverless platform or a PaaS, and no Linux server of its own |
 | State | split by one key (a customer, an account, a booking) and owned by the service | a database that other systems read or write too; rules that must hold across keys in one transaction; queries across every key (search, feeds, top lists) |
-| Outside calls | HTTP and HTTPS, to hosts you can list | raw TCP: database drivers, Redis, SMTP, AMQP |
+| Outside calls | HTTP and HTTPS, to hosts you can list | raw TCP: database drivers, Redis, SMTP, AMQP; whatever URL a caller sends |
 | Work per request | milliseconds of CPU, bodies up to a few hundred KB | model inference, video, large reports, long loops, slow password hashing |
-| Code | its own logic and libraries without Node built-ins or native code | depends on `fs`, `net`, `child_process`, native modules, or a framework's runtime for its logic; checks RS256, ES256 or EdDSA tokens |
+| Code | its own logic and libraries without Node built-ins or native code | depends on `fs`, `net`, `child_process`, native modules, a headless browser, or a framework's runtime for its logic; checks RS256, ES256 or EdDSA tokens |
 | Stage | the team can try it on a server of its own | it must carry production now: Kronik is pre-alpha |
 
-The repository can't tell you whether the team can run a Linux server: ask.
+The repository can't tell you whether the team can run a Linux server: once the
+code fits, ask.
 
 On the data:
 
@@ -61,9 +62,11 @@ On the data:
   little traffic; say so in the verdict.
 
 A program that cannot move yet can run beside the actors as a foreign actor
-(`kronik explain foreign-actor`): a Linux program from a container image, in a
-sandbox without network, that actors call over `foreign://`. Mention it when
-it would unblock the port; don't port to it unasked.
+([kronik.se/start#fit](https://kronik.se/start#fit), and `kronik explain
+foreign-actor` once you have `kronik`): a Linux program from a container image,
+in a sandbox without network, that actors call over `foreign://`. Mention it
+when it would unblock the port, and say why not when it wouldn't, such as for a
+program that needs the network. Don't port to it unasked.
 
 The verdict is one of:
 
@@ -71,8 +74,10 @@ The verdict is one of:
 - **Fits with work.** Name what has to change first, such as a table that other
   code also writes, or a driver that has to become an HTTP call. Ask before you
   go on.
-- **Not yet.** Name the row that stops it and the file that shows it, link
-  [kronik.se/start#fit](https://kronik.se/start#fit), and stop.
+- **Not yet.** Name the rows that stop it and the files that show them, link
+  [kronik.se/start#fit](https://kronik.se/start#fit), and stop. That is the
+  report: the verdict and why, what you read, and what would fit better, if
+  anything does.
 
 ## 3. Choose the first service
 
@@ -172,7 +177,7 @@ repository would overwrite the first one's: if there is one already, ask.
 
 ## 7. Report
 
-End with this, in this order:
+After a port, end with this, in this order:
 
 1. **Verdict**, and the row of the table behind it.
 2. **The service**, and why this one: the plan from step 3.
