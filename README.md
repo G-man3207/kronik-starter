@@ -11,6 +11,7 @@ request shows what it would have done to real traffic before it ships.
 | `scripts/traffic.mjs` | Sends a few hundred orders, so that there is traffic to replay |
 | `.github/workflows/kronik.yml` | Proposes every pull request, and main, to your Kronik server |
 | `vendor/kronik-sdk/` | Kronik's TypeScript SDK, as `kronik init` writes it |
+| `skills/port-to-kronik/` | A skill for coding agents that ports a service of yours to Kronik |
 
 From an empty Linux server to an approved change takes about an hour. Every
 step is on **[kronik.se/start](https://kronik.se/start)**. In short:
@@ -67,6 +68,22 @@ if (qty! > 10) throw new Error("bulk orders go through sales");
 
 The tests still pass: none of them orders more than ten of anything. Real
 customers did, so Kronik's check fails: errors introduced, policy `deny`.
+
+## Your own service
+
+The repository has a skill for coding agents, `port-to-kronik`. It reads your
+repository, says whether Kronik fits and why, picks the first service and
+ports it next to the original, in `kronik/<kind>/`, with its tests, a
+comparison against the original's answers and its own workflow. It says so
+when nothing fits yet. Add it to your repository, then ask your agent to try
+Kronik on your code:
+
+```sh
+npx skills add G-man3207/kronik-starter --skill port-to-kronik
+```
+
+Check what it ported before you trust it: its report says what it compared,
+what differed and what it could not check.
 
 ## Working on it
 
