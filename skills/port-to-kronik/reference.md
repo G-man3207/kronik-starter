@@ -51,7 +51,7 @@ The handlers are `http(req, ctx)`, `message(msg, ctx)`, `timer(timer, ctx)` and
 | an API key in `process.env` | a secret on the server: a header `"Bearer {{secret:api-key}}"` (capability `secret:api-key`); the actor never holds the value |
 | an HMAC signature check | `ctx.crypto.hmacSha256(ctx.secret("signing-key"), body)`, with the capability `secret:signing-key`: the host computes it, and the actor never holds the key |
 | an incoming API key (`x-api-key`) | compare it with `ctx.secrets.reveal(ctx.secret("api-key"))`, in constant time; the capability is `secret-reveal:api-key` |
-| a JWT check (express-jwt, jsonwebtoken, passport-jwt) | HS256: check it yourself with `ctx.crypto.hmacSha256` and the secret, with the same header parsing, `exp`, `nbf` and error bodies. RS256, ES256 and EdDSA can't be checked: `ctx.crypto` signs with a secret (HMAC-SHA256, Ed25519), and `crypto.subtle.importKey` traps the turn (v0.6.5) |
+| a JWT check (express-jwt, jsonwebtoken, passport-jwt) | HS256: check it yourself with `ctx.crypto.hmacSha256` and the secret, with the same header parsing, `exp`, `nbf` and error bodies. RS256, ES256 and EdDSA can't be checked: `ctx.crypto` only signs, with a secret (HMAC-SHA256, Ed25519), and in `crypto.subtle` importing an RSA or EC key traps the turn and Ed25519 is unknown (v0.6.5) |
 | data that other code writes, an import | a `message(msg, ctx)` handler (`msg.name`, `msg.json<T>()`); an operator sends it with `kronik send <kind>/<key> <name> --text '<json>' --content-type application/json --reason "..."` |
 | `Date.now()`, `new Date()` | the same: they give the turn's recorded time, which does not move during a turn |
 | `Math.random()`, `crypto.randomUUID()` | the same: they follow the turn's seed, so a replay draws the same values. Each draw is a host call, so draw few, and never in module scope, which fails the build |
@@ -165,7 +165,8 @@ with their `fuel_used`. To try a higher limit, `host.api("POST", "/v1/limits",
   `ReferenceError: Intl is not defined` when the turn runs, though the type
   check passes. Use a fixed offset and say where daylight saving time breaks
   it, or sort in SQLite.
-- `crypto.subtle.digest` works; importing a key traps the turn.
+- In `crypto.subtle`, SHA-256 digests and HMAC-SHA256 (import, sign, verify)
+  work; importing an RSA or EC key traps the turn, and Ed25519 is unknown.
 - Time does not move during a turn: a deadline computed in it never passes,
   and a loop that waits for one burns the turn's fuel. Wait with a timer.
 
